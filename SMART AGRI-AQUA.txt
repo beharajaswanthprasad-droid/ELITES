@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated Agri-Aqua Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="{{url_for('static',filename='index.css')}}">
+</head>
+<body>
+
+    <header>
+        <h1><i class="fas fa-microchip"></i> Integrated Smart Agri-Aqua Dashboard</h1>
+        <p>Resource Optimization for a Circular Economy</p>
+    </header>
+
+    <main class="dashboard-grid">
+        <section id="agri-module" class="module agri">
+            <h2><i class="fas fa-leaf"></i> Agriculture Module (Crops)</h2>
+            <div class="metrics-container">
+                <div class="metric-box">
+                    <i class="fas fa-seedling"></i>
+                    <h4>Crop Status</h4>
+                    <p id="crop-status">Wheat - Vegetative Stage</p>
+                </div>
+                <div class="metric-box">
+                    <i class="fas fa-tint"></i>
+                    <h4>Soil Moisture</h4>
+                    <p id="soil-moisture">65% (Optimal)</p>
+                </div>
+            </div>
+
+            <div class="nutrients-status status-box">
+                <h4>Soil Nutrient Status (ppm)</h4>
+                <p>Nitrogen (N): <span id="n-level" class="level-ok">110</span></p>
+                <p>Phosphorus (P): <span id="p-level" class="level-low">25</span></p>
+                <p>Potassium (K): <span id="k-level" class="level-ok">250</span></p>
+            </div>
+
+            <div class="recommendation-output recommendation-box">
+                <h4><i class="fas fa-vial"></i> Fertilizer Recommendation</h4>
+                <p id="agri-recommendation">Processing data...</p>
+            </div>
+        </section>
+
+        <section id="aqua-module" class="module aqua">
+            <h2><i class="fas fa-fish"></i> Aquaculture Module (Pond)</h2>
+            <div class="metrics-container">
+                <div class="metric-box">
+                    <i class="fas fa-thermometer-half"></i>
+                    <h4>Temperature</h4>
+                    <p id="temp-level">28.0 °C</p>
+                </div>
+                <div class="metric-box">
+                    <i class="fas fa-running"></i>
+                    <h4>Fish Activity</h4>
+                    <p id="fish-activity">Tilapia - Active</p>
+                </div>
+            </div>
+
+            <div class="water-quality-status status-box">
+                <h4>Water Quality Metrics</h4>
+                <p>Dissolved Oxygen (DO): <span id="do-level" class="level-ok">7.2 mg/L</span></p>
+                <p>Ammonia (NH3): <span id="ammonia-level" class="level-high">0.5 ppm</span></p>
+                <p>pH Level: <span id="ph-level" class="level-ok">7.5</span></p>
+            </div>
+
+            <div class="recommendation-output recommendation-box">
+                <h4><i class="fas fa-bell"></i> Feeding & Treatment Recommendation</h4>
+                <p id="aqua-recommendation">Processing data...</p>
+            </div>
+        </section>
+    </main>
+
+    <section id="resource-flow" class="flow-module">
+        <h2><i class="fas fa-recycle"></i> Resource Flow & Automation Status</h2>
+        <div class="flow-indicators">
+            <div class="flow-item">
+                <i class="fas fa-hand-holding-water"></i>
+                <h4>Irrigation Flow</h4>
+                <p id="irrigation-status" class="status-on">Aquaculture Water for Irrigation: ON</p>
+            </div>
+            <div class="flow-item">
+                <i class="fas fa-robot"></i>
+                <h4>Feeding Automation</h4>
+                <p id="feeder-status" class="status-on">Automated Feeder: Active</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Agri-Aqua Tech. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Cached DOM Elements ---
+    const els = {
+        cropStatus: document.getElementById('crop-status'),
+        n: document.getElementById('n-level'),
+        p: document.getElementById('p-level'),
+        k: document.getElementById('k-level'),
+        agriRec: document.getElementById('agri-recommendation'),
+        soilMoisture: document.getElementById('soil-moisture'),
+        temp: document.getElementById('temp-level'),
+        do: document.getElementById('do-level'),
+        ammonia: document.getElementById('ammonia-level'),
+        ph: document.getElementById('ph-level'),
+        fishActivity: document.getElementById('fish-activity'),
+        aquaRec: document.getElementById('aqua-recommendation'),
+        irrigationStatus: document.getElementById('irrigation-status'),
+    };
+
+    // --- Helper Functions ---
+    const getRandom = (min, max) => +(Math.random() * (max - min) + min).toFixed(1);
+
+    const setLevelStatus = (el, val, low, high) => {
+        el.className = val < low ? 'level-low' : val > high ? 'level-high' : 'level-ok';
+    };
+
+    // --- Agriculture Logic ---
+    function updateAgriData() {
+        const N = Math.round(getRandom(90, 150));
+        const P = Math.round(getRandom(15, 50));
+        const K = Math.round(getRandom(200, 350));
+        const moisture = Math.round(getRandom(55, 75));
+
+        els.n.textContent = N;
+        els.p.textContent = P;
+        els.k.textContent = K;
+        els.soilMoisture.textContent = ${moisture}% (${moisture > 70 ? 'High' : moisture < 60 ? 'Low' : 'Optimal'});
+
+        setLevelStatus(els.n, N, 100, 140);
+        setLevelStatus(els.p, P, 30, 50);
+        setLevelStatus(els.k, K, 250, 330);
+
+        let rec = 'Soil nutrients are within the optimal range. Maintain current irrigation and monitoring schedule.';
+
+        if (P < 30) {
+            rec = ⚠ <b>CRITICAL:</b> Phosphorus (P) is Low (${P} ppm). Apply <b>DAP (Di-Ammonium Phosphate)</b>, 150 kg/ha immediately.;
+        } else if (N < 100) {
+            rec = Nitrogen (N) is Low (${N} ppm). Recommend <b>Urea</b> application, 50 kg/ha. Target: Vegetative Boost.;
+        } else if (K > 330) {
+            rec = Potassium (K) is High (${K} ppm). Reduce input and monitor soil EC to prevent salinity stress.;
+        }
+
+        els.agriRec.innerHTML = rec;
+    }
+
+    // --- Aquaculture Logic ---
+    function updateAquaData() {
+        const Temp = getRandom(26, 30);
+        const DO = getRandom(5, 8.5);
+        const Ammonia = getRandom(0.1, 1.2);
+        const pH = getRandom(6.5, 8.5);
+
+        els.temp.textContent = ${Temp} °C;
+        els.do.textContent = ${DO} mg/L;
+        els.ammonia.textContent = ${Ammonia} ppm;
+        els.ph.textContent = pH;
+
+        setLevelStatus(els.do, DO, 5.5, 9.0);
+        setLevelStatus(els.ammonia, Ammonia, 0.0, 0.5);
+        setLevelStatus(els.ph, pH, 7.0, 8.2);
+
+        let feedAmt = 200;
+        let rec = 'Water quality is stable. Maintain standard feeding schedule.';
+        let irrigationStatus = 'Aquaculture Water for Irrigation: ON';
+        let irrigationClass = 'status-on';
+        let fishActivity = 'Tilapia - Active';
+
+        if (Ammonia > 0.8) {
+            rec = `🚨 <b>CRITICAL:</b> High Ammonia (${Ammonia} ppm). Stop feeding immediately. 
+            <b>Implement Partial Water Change (20%)</b> and increase aeration.`;
+            feedAmt = 0;
+            irrigationStatus = 'Aquaculture Water for Irrigation: OFF (High Ammonia)';
+            irrigationClass = 'status-off';
+            fishActivity = 'Tilapia - Stressed/Inactive';
+        } else if (DO < 6.0) {
+            rec = Dissolved Oxygen is Low (${DO} mg/L). <b>Increase Aeration</b> for the next 4 hours. Reduce next feeding by 25%.;
+            feedAmt *= 0.75;
+            fishActivity = 'Tilapia - Stressed/Inactive';
+        } else if (pH > 8.3) {
+            rec = High pH detected. Monitor pond alkalinity. <b>Add buffering agent</b> if pH persists.;
+        } else if (Temp > 29.5) {
+            rec = Temperature is High. Fish activity is boosted. <b>Feed ${(feedAmt * 1.2).toFixed(0)}g</b> (20% increase) at 10:00 AM.;
+            fishActivity = 'Tilapia - High Activity';
+        }
+
+        els.fishActivity.textContent = fishActivity;
+        els.aquaRec.innerHTML = rec;
+        els.irrigationStatus.textContent = irrigationStatus;
+        els.irrigationStatus.className = irrigationClass;
+    }
+
+    // --- Initialization ---
+    updateAgriData();
+    updateAquaData();
+    setInterval(updateAgriData, 5000);
+    setInterval(updateAquaData, 5000);
+});
+
+    </script>
+</body>
+</html>
